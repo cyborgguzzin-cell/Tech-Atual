@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech Atual</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#0b1020;color:#fff}
+aside{position:fixed;left:0;top:0;width:220px;height:100vh;background:#141c32;padding:24px;overflow:auto}
+aside h1{color:#5edbff}
+button{cursor:pointer;font:inherit}
+nav button{display:block;width:100%;text-align:left;background:transparent;color:white;border:0;padding:13px;border-radius:8px;margin:5px 0}
+nav button:hover,nav button.active{background:#25395e;color:#71e5ff}
+main{margin-left:220px;padding:30px;max-width:1500px}
+.hero{padding:45px 25px;border-radius:18px;background:linear-gradient(120deg,#12356a,#512b86);margin-bottom:25px}
+h2{font-size:32px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:#182239;border-radius:14px;overflow:hidden;padding-bottom:15px}
+.card img{width:100%;height:155px;object-fit:cover}
+.card h3,.card p{margin:12px 16px}
+p{line-height:1.6;color:#cbd5e1}
+.action{background:#38bdf8;color:#082032;border:0;border-radius:8px;padding:12px 20px;font-weight:bold;margin:5px}
+select,input{padding:12px;border-radius:8px;background:#182239;color:white;border:1px solid #465572;font-size:16px;max-width:100%}
+.answer{display:block;width:100%;text-align:left;background:#24334f;color:white;border:1px solid #425474;border-radius:8px;padding:14px;margin:8px 0}
+.answer:hover{background:#345078}
+@media(max-width:700px){
+aside{position:static;width:100%;height:auto;padding:12px}
+nav{display:flex;flex-wrap:wrap}
+nav button{width:auto}
+main{margin:0;padding:16px}
+}
+</style>
+</head>
+<body>
+<aside>
+<h1>⚡ Tech Atual</h1>
+<nav id="menu"></nav>
+</aside>
+<main id="conteudo"></main>
+<script>
+const categorias=["Inteligência Artificial","Games","Celulares","Computadores","Robótica","Internet"];
+const dados=[
+["Inteligência Artificial","Como funciona a inteligência artificial?","A IA utiliza modelos matemáticos para reconhecer padrões e realizar tarefas.","artificial,intelligence"],
+["Games","A tecnologia dos videogames","Gráficos, processamento e realidade virtual transformam os jogos.","gaming,computer"],
+["Celulares","A evolução dos smartphones","Os celulares modernos reúnem câmeras, sensores e processadores avançados.","smartphone"],
+["Computadores","Conheça os componentes do PC","O processador executa instruções e a memória RAM guarda dados temporários.","computer,hardware"],
+["Robótica","Robôs no nosso cotidiano","Robôs são usados na indústria, na medicina e em diversas tarefas.","robot"],
+["Internet","Como a internet conecta o mundo","Redes de computadores permitem a troca de informações pelo planeta.","internet,network"]
+];
+const perguntas=[
+["Qual tecnologia reconhece padrões em dados?",["IA","Teclado","Monitor"],0],
+["Qual componente executa instruções?",["Mouse","Processador","Caixa de som"],1],
+["O que significa RAM?",["Memória temporária","Câmera","Cabo de rede"],0],
+["Qual dispositivo pode ser usado em realidade virtual?",["Impressora","Headset","Pendrive"],1],
+["O que conecta computadores pela internet?",["Redes","Baterias","Ventiladores"],0],
+["Qual área desenvolve robôs?",["Geografia","Robótica","História"],1]
+];
+const paginas=["Início",...categorias,"Quiz"];
+let atual="Início",indice=0,pontos=0,tema=0;
+const area=document.getElementById("conteudo");
+function abrir(p){
+atual=p;
+document.getElementById("menu").innerHTML=paginas.map(x=>`<button class="${x===p?"active":""}" onclick="abrir('${x}')">${x}</button>`).join("");
+if(p==="Quiz"){quiz();return}
+if(p==="Início"){
+area.innerHTML=`<section class="hero"><h2>Bem-vindo ao Tech Atual</h2><p>Explore o universo da tecnologia, descubra novidades e teste seus conhecimentos.</p><button class="action" onclick="abrir('Quiz')">Fazer quiz</button></section><h2>Explore os assuntos</h2><div class="cards">${dados.map((d,i)=>card(d,i)).join("")}</div>`;
+}else{
+let i=categorias.indexOf(p),d=dados[i];
+area.innerHTML=`<h2>${p}</h2><div class="hero"><h2>${d[1]}</h2><p>${d[2]}</p></div><button class="action" onclick="iniciar(${i})">Quiz deste assunto</button><button class="action" onclick="abrir('Início')">Voltar ao início</button>`;
+}
+}
+function card(d,i){
+return `<article class="card"><img src="https://images.unsplash.com/photo-${fotos[i]}?auto=format&fit=crop&w=700&q=80" alt="${d[0]}"><h3>${d[0]}</h3><p>${d[1]}</p><button class="action" onclick="abrir('${d[0]}')">Explorar</button></article>`;
+}
+const fotos=["1677442136019-21780ecad995","1542751371-adc38448a05e","1511707171634-5f897ff02aa9","1518770660439-4636190af475","1485827404703-89b55fcc595e","1451187580459-43490279c0fa"];
+function quiz(){
+area.innerHTML=`<h2>Quiz de tecnologia</h2><p>Escolha o assunto:</p><select id="tema"><option value="-1">Todos os assuntos</option>${categorias.map((c,i)=>`<option value="${i}">${c}</option>`).join("")}</select><p><button class="action" onclick="iniciar(Number(document.getElementById('tema').value))">Começar</button></p>`;
+}
+let lista=[];
+function iniciar(t){
+tema=t;indice=0;pontos=0;
+lista=t===-1?perguntas:[perguntas[t]];
+mostrar();
+}
+function mostrar(){
+if(indice>=lista.length){
+area.innerHTML=`<h2>Quiz concluído!</h2><p>Você acertou ${pontos} de ${lista.length} perguntas.</p><button class="action" onclick="abrir('Quiz')">Jogar novamente</button>`;
+return;
+}
+let q=lista[indice];
+area.innerHTML=`<h2>Quiz</h2><p>Pergunta ${indice+1} de ${lista.length}</p><h3>${q[0]}</h3>${q[1].map((a,i)=>`<button class="answer" onclick="responder(${i})">${a}</button>`).join("")}<div id="resultado"></div>`;
+}
+function responder(i){
+let certo=lista[indice][2];
+if(i===certo)pontos++;
+document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
+document.getElementById("resultado").innerHTML=`<p>${i===certo?"Correto!":"Resposta correta: "+lista[indice][1][certo]}</p><button class="action" onclick="indice++;mostrar()">Continuar</button>`;
+}
+abrir("Início");
+</script>
+</body>
+</html>
